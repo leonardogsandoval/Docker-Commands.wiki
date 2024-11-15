@@ -12,7 +12,7 @@ docker ps  >>> to check the running containers
 
 **Docker inspect <Container ID>**  >>> You can check details of the running container, E.g the IP Address of the container
 
-
+docker run -p8080:8080 -v /root/my-jenkins-data:/var/jenkis_home jenkins >>>>  this will install jenkins and will map a volume from host to the container
 
 
 
