@@ -7,7 +7,11 @@ Docker run -d ubuntu:latest sleep 1500  >>> to run a container in detach mode, f
 
 
 docker ps  >>> to check the running containers
-**Docker inspect <Container ID>**  >>> you can check details of the running container, E.g the IP Address of the container
+
+**docker stop <Container ID>**  >> Stop the container
+
+**Docker inspect <Container ID>**  >>> You can check details of the running container, E.g the IP Address of the container
+
 
 
 
