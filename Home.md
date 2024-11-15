@@ -1,0 +1,14 @@
+Welcome to the Docker-Commands wiki!
+
+docker run ubuntu:latest cat /etc/release*  >> this will execute the catcommand when the container is running
+
+Docker run -d ubuntu:latest sleep 1500  >>> to run a container in detach mode, from the image ubuntu, and make it sleep 1500 secs
+
+
+
+docker ps  >>> to check the running containers
+**Docker inspect <Container ID>**  >>> you can check details of the running container, E.g the IP Address of the container
+
+
+
+
