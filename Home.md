@@ -16,3 +16,25 @@ docker run -p8080:8080 -v /root/my-jenkins-data:/var/jenkis_home jenkins >>>>  t
 
 
 
+## Create a Docker Image
+
+1: create a docker file name DockerFile
+Inside select the base image, could be OS- Ubuntu
+update the base OS and install dependencies
+Install python dependencies and then copy the Source Code to the containers
+then run the application as EntryPoint
+
+FROM Ubuntu
+RUN apt-get update && apt-get -y install python
+RUN pip install flask flask-mysql
+COPY . /opt/source-code
+ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
+
+
+them we can build the image with that DockerFile
+docker build . -f DockerFile -t /home/my-app
+
+
+
+
+
