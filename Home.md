@@ -1,3 +1,10 @@
+## Docker Explained
+
+**Challenges Docker Addresses**: Docker helps solve issues related to getting code to work properly across multiple machines by using containers to package and run applications consistently.
+**How Docker Works**: Docker uses images and containers to create virtual operating system instances, making it easier to deploy applications across different environments.
+**Differences from Virtual Machines:** Unlike virtual machines, Docker containers do not emulate hardware and are designed to run a single application at a time, using control groups and namespaces to manage resources and access.
+
+
 Welcome to the Docker-Commands wiki!
 
 docker run ubuntu:latest cat /etc/release*  >> this will execute the catcommand when the container is running
