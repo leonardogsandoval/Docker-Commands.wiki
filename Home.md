@@ -35,6 +35,26 @@ Unix Socket: Docker uses a Unix socket for communication, which is located at /v
 Configuration File: Docker's configuration and properties, such as HTTP proxies and runtime configuration, are stored in /etc/docker/daemon.json. This file might not exist initially but is checked by the Docker engine every time it runs.
 
 
+
+## CONTAINER IMAGES
+
+**Containers and Images:**Container images act as "file systems" for containers packaged on single file, similar to virtual discs in virtual machines. when the container Runtime creates a container it extracts the files and directory from the image and puts them into a folder and tells the container that it is its root directory.
+
+**Structure of Container Images**: Container images are typically compressed tar files containing one or more layers. Each layer is a compressed archive that contributes to the container's file system.
+
+**Manifest and Configuration:** Each image includes a manifest file that provides information about the image and its layers. This manifest guides the container runtime on how to extract layers and configure the container.
+
+we can inspect the content of a Image with tar command
+
+tar -t -f hello-world.tar.gz
+
+and we can read the manifest.json inside the image, the -O only print the file, without extracting it to the disk
+
+
+tar -x -O -f ./hello-world.tar.gz manifest.json | jq .
+
+
+
 Welcome to the Docker-Commands wiki!
 
 docker run ubuntu:latest cat /etc/release*  >> this will execute the catcommand when the container is running
