@@ -53,7 +53,60 @@ and we can read the manifest.json inside the image, the -O only print the file, 
 
 tar -x -O -f ./hello-world.tar.gz manifest.json | jq .
 
+we can also inspect the layers.tar
+vagrant@docker1:~/Ex_Files_Docker_EssT/Exercise Files/03_02_before$ tar -x -O -f ./hello-world.tar.gz 7b473dec0fa9e1cd2ffeb04ca39b125972ca0927000ccd033404674671768b8a/layer.tar | tar -t -f -
 
+this command will extract the tar file to the screen only, and then will list the content of the layer.tar showing the files that the image will be used when mounted.
+
+
+## STORAGE DRIVERS
+container runtime can create as many containers as we want without decompresing the same image everytime, we can point fake root directories within containers that consume same images to the same directory. since container images can share layers between each other runtimes can put every single layer into a directory and then mix them together into a single directory for a container, Runtimes do this using storage drivers.
+
+Storage drives define how layers are stored on disk and represented to containers, they are responsible of decompressing layers into a directory structure and presenting them as a fake root directory. overlay2 is an example of a storage driver.
+
+## DEBUG LOG FOR DOCKER
+check first if the file exists and wheter it is empty or not.
+sh -c 'echo "{\"debug\": true}" >> /etc/docker/daemon.json'
+
+
+we can check the /var/log/docker.log  or in the journalctl log for docker
+
+
+
+## DOCKERFILES
+## Create a Docker Image
+
+1: create a docker file name DockerFile
+Inside select the base image, every container must be based on aOS or another image created before based on a OS, could be OS- Ubuntu. All Docker files must start with a FROM instruction.
+
+FROM $image      example: FROM ubuntu
+FROM $image:$tag    example: FROM ubuntu:kinetic
+FROM $image AS $alias example: FROM ubuntu AS base
+
+
+
+update the base OS and install dependencies
+Install python dependencies and then copy the Source Code to the containers
+
+COPY can copy a file to a dest Folder in the container image, or a entire folder to a folder in the container image, or a file to a file in the container image.
+
+in the COPY command, ? and * are allowed, for example  COPY .songs/song-?.mp3 /songs  , this will replace single character with the question mark. an example of the wildcard * usages is: COPY .songs/song*.mp3 /songs, this will copy all the songs that start with song, independent of the amount of characters that complete the file name.
+
+then run the application as EntryPoint, which is a Command that will run when the image is installed as a container
+
+
+FROM Ubuntu
+RUN apt-get update && apt-get -y install python
+RUN pip install flask flask-mysql
+COPY . /opt/source-code
+ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
+
+
+them we can build the image with that DockerFile
+docker build . -f DockerFile -t /home/my-app
+
+When the docker build command is executed, every line of the DockerFile is a layer inside the container, and each layer adds software to the container increasing the disk space it will use, The amount of space the image is using can be checked with the command:
+> Docker history <imagename>
 
 Welcome to the Docker-Commands wiki!
 
@@ -73,30 +126,7 @@ docker run -p8080:8080 -v /root/my-jenkins-data:/var/jenkis_home jenkins >>>>  t
 
 
 
-## Create a Docker Image
 
-1: create a docker file name DockerFile
-Inside select the base image, every container must be based on aOS or another image created before based on a OS, could be OS- Ubuntu. All Docker files must start with a FROM instruction
-
-update the base OS and install dependencies
-Install python dependencies and then copy the Source Code to the containers
-
-
-then run the application as EntryPoint, which is a Command that will run when the image is installed as a container
-
-
-FROM Ubuntu
-RUN apt-get update && apt-get -y install python
-RUN pip install flask flask-mysql
-COPY . /opt/source-code
-ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
-
-
-them we can build the image with that DockerFile
-docker build . -f DockerFile -t /home/my-app
-
-When the docker build command is executed, every line of the DockerFile is a layer inside the container, and each layer add software to the container increasing the disk space it will use, The amount of space the image is using can be checked with the command:
-> Docker history <imagename>
 
 
 
