@@ -92,8 +92,34 @@ COPY can copy a file to a dest Folder in the container image, or a entire folder
 
 in the COPY command, ? and * are allowed, for example  COPY .songs/song-?.mp3 /songs  , this will replace single character with the question mark. an example of the wildcard * usages is: COPY .songs/song*.mp3 /songs, this will copy all the songs that start with song, independent of the amount of characters that complete the file name.
 
+ The RUN command will execute commands in the containers with the rot user by default, no need to add the sudo
+
 then run the application as EntryPoint, which is a Command that will run when the image is installed as a container
 
+ENTRYPOINT and CMD commands are used to run the application when a container is created from the image. 
+
+ENTRYPOINT can be used in two ways, Shell Form and Exec Form, just as equal as in the RUN command.
+SHELL FORM sends everything after ENTRYPOINT to /bin/sh , /bin/sh $command is PID 1n and the app will a achild of this parent PID and all the signals, ctrlc will be sent to the shell, as well as the arguments passed to container will be passed to the shell
+EXEC FORM first word after entrypoint is the program to be executed and all the follwing words are provided as arguments, the app will be the PID 1
+
+
+CMD behavior depends on whether an ENTRYPOINT is provided or not, and whether CMD is written in shell or exec form
+1. If ENTRYPOINT is not provided, CMD is used to specidy the app to run and its arguments, could be in SHELL mode or EXEC Moded , as metnioned above for ENTRYPOINT. but when the argumets are given when running creating the container, in the docker run commannd, these arguments will be sent to the default EntryPoint of th base image as no one was specified in our Dockerfile
+
+
+2. ENTRYPOINT provided and CMD Provided with default arguments for the app in the Entrypoint 
+P.E 
+ENTRYPOINT [ "/app/app.sh" ]
+CMD [ "--argument" ]
+
+the arguments provided in the CMD can be overrided when creating the container from the image with docker run
+if there an argument that shouldnt be overrided, specify it in the ENTRYPOINT line
+P.E 
+ENTRYPOINT [ "/app/app.sh", "--argument" ]
+
+3. ENTRYPOINT provided CMD missing, already explained in the ENTRYPOINT section
+
+4. ENTRYPOINT missing CMD missing, everything is inherited from the base image
 
 FROM Ubuntu
 RUN apt-get update && apt-get -y install python
