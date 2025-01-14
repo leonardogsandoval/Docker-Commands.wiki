@@ -131,8 +131,63 @@ ENTRYPOINT FLASK_APP=/opt/source-code/app.py flask run
 them we can build the image with that DockerFile
 docker build . -f DockerFile -t /home/my-app
 
+## LINUX CAPABILITIES
+
+Linux capabilities are groups of privileges that could be allowed to apps. DOcker containers are created with a minimal set of capabilities enabled by default.
+`func DefaultCapabilities() []string {
+	return []string{
+		"CAP_CHOWN",
+		"CAP_DAC_OVERRIDE",
+		"CAP_FSETID",
+		"CAP_FOWNER",
+		"CAP_MKNOD",
+		"CAP_NET_RAW",
+		"CAP_SETGID",
+		"CAP_SETUID",
+		"CAP_SETFCAP",
+		"CAP_SETPCAP",
+		"CAP_NET_BIND_SERVICE",
+		"CAP_SYS_CHROOT",
+		"CAP_KILL",
+		"CAP_AUDIT_WRITE",
+	}`
+However, we can drop or add capabilities.
+
+`docker run --entrypoint sh --rm alpine -c 'touch /tmp/file && chown 1001:1001 /tmp/file && echo "File permission changed."'`
+
+This command will run with the default capabilities, but if a Drop that capability it wont work
+
+`docker run --entrypoint sh --cap-drop CAP_CHOWN--rm alpine -c 'touch /tmp/file && chown 1001:1001 /tmp/file && echo "File permission changed."'`
+
+
+we can add capabilities
+
+`docker run --entrypoint sh --cap-add CAP_CHOWN--rm alpine -c 'touch /tmp/file && chown 1001:1001 /tmp/file && echo "File permission changed."'`
+
+`docker run --entrypoint sh --cap-add CAP_CHOWN --cap-drop ALL --rm alpine -c 'touch /tmp/file && chown 1001:1001 /tmp/file && echo "File permission changed."'`
+
+-- Device, give access to devices in the Host
+--Privileged, give full access to the resources in the host, this is dangerous and should be handled with strong caution.
+
+
+
 When the docker build command is executed, every line of the DockerFile is a layer inside the container, and each layer adds software to the container increasing the disk space it will use, The amount of space the image is using can be checked with the command:
 > Docker history <imagename>
+
+## RESOURCE LIMITS
+
+Docker can restrict the amount of resources a container uses with control groups, Namespaces dictate which resources the Container has access to.
+
+With Docker run we can limit resources also with --cpus or --memory
+
+## Docker Logging
+we have these two aditional options in the docker run command or the docker container create
+--log-driver  specifies the logging driver to use
+--log-opts  Options for the specific logging driver
+
+there are a lot of logs drivers, Docker uses by default the json-file loggin driver
+--log-driver none, will disable the logging ehn runnng a container
+
 
 Welcome to the Docker-Commands wiki!
 
