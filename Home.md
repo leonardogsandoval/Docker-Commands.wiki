@@ -189,7 +189,7 @@ there are a lot of logs drivers, Docker uses by default the json-file loggin dri
 --log-driver none, will disable the logging ehn runnng a container
 
 
-Welcome to the Docker-Commands wiki!
+##Welcome to the Docker-Commands wiki!
 
 docker run ubuntu:latest cat /etc/release*  >> this will execute the catcommand when the container is running
 
@@ -198,8 +198,11 @@ Docker run -d ubuntu:latest sleep 1500  >>> to run a container in detach mode, f
 
 
 docker ps  >>> to check the running containers
+## DOCKER NETWORKING
 
-**docker stop <Container ID>**  >> Stop the container
+
+
+## docker stop <Container ID>**  >> Stop the container
 
 **Docker inspect <Container ID>**  >>> You can check details of the running container, E.g the IP Address of the container
 
