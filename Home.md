@@ -279,7 +279,8 @@ and in the other container telnet should test the first container port 80, that 
 
 then `telnet 172.17.0.2:80`
 
-as both containers are in the same bridge this will work, but if we change one of the container to a different bridge this wont work, we could add bot containers to the same network bridge, bu if we only want to have that port available to other containers in different bridges, we could map the port 80 to a port in the host by publishint it
+as both containers are in the same bridge this will work, but if we change one of the container to a different bridge this wont work, we could add bot containers to the same network bridge, bu if we only want to have that port available to other containers in different bridges, we could map the port 80 to a port in the host by publishing it
+
 
 
 
@@ -291,8 +292,29 @@ as both containers are in the same bridge this will work, but if we change one o
 docker run -p8080:8080 -v /root/my-jenkins-data:/var/jenkis_home jenkins >>>>  this will install jenkins and will map a volume from host to the container
 
 
+`docker container create -it --name contA  --entrypoint sh  --publish 8080:80 curlimages/curl`
+
+this will make the service in the container's port 80 available at the bridge network gateway IP address at port 8080
+
+so in the container we test it with
+
+`telnet 172.18.0.1 8080` the gateway 172.18.0.1 IP address was taken from the IP route table in the destination container, but also can be seen in the host machine, that is the IP address of the docker bridge
 
 
+4: br-87ccf7de8ccf: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default
+    link/ether 02:42:a0:42:c0:2d brd ff:ff:ff:ff:ff:ff
+    inet **172.18.0.1/16** brd 172.18.255.255 scope global br-87ccf7de8ccf
+       valid_lft forever preferred_lft forever
+5: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default
+    link/ether 02:42:ed:55:18:39 brd ff:ff:ff:ff:ff:ff
+    inet **172.17.0.1/16** brd 172.17.255.255 scope global docker0
+       valid_lft forever preferred_lft forever
+
+this means we can reach the container with the exposed port from the host machine
+
+telnet 172.18.0.1 8080
+or
+telnet localhost 8080
 
 
 
