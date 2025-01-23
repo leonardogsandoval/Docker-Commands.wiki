@@ -227,7 +227,7 @@ to inspect a network we can use `docker network inspect bridge`
 `docker network create -it --name contB --entrypoint sh curlimages/curl`
 `docker container start contA` and `docker container start contB`
 
-these pair of commands combined together do exactly the same as docker run
+these pair of commands combined together do exactly the same as docker run, this will create two container in the bridge default network
 
 `docker ps` to list the running containers
 
@@ -238,13 +238,21 @@ to attach to the shell of the containers
 Once in the shell, check the IP address of the container should be the same subnet as the docker network inspect bridge shows.
 also you can ping the other container cont as both are in the same default bridge network.
 
+to create a custom bridge we can use `docker network create networkA`
+
+to create a container using the new custom bridge
+
+`docker network create -it --name contA --entrypoint sh --net networkA curlimages/curl` and `docker container start contA`
 
 
+if we want to add this container to a another bridge, like adding a new nic card
 
-thiswill create two container in the bridge default network
+`docker container stop contA` and `docker network connect contA networkB` and then `docker container start contA`
 
 
-
+to stop and remove the containers
+`docker container stop contA contB`
+`docker container rm contA contB`
 
 ## docker stop <Container ID>**  >> Stop the container
 
