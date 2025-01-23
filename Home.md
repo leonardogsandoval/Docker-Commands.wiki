@@ -189,6 +189,7 @@ there are a lot of logs drivers, Docker uses by default the json-file loggin dri
 --log-driver none, will disable the logging ehn runnng a container
 
 
+
 ##Welcome to the Docker-Commands wiki!
 
 docker run ubuntu:latest cat /etc/release*  >> this will execute the catcommand when the container is running
@@ -199,6 +200,49 @@ Docker run -d ubuntu:latest sleep 1500  >>> to run a container in detach mode, f
 
 docker ps  >>> to check the running containers
 ## DOCKER NETWORKING
+every container unshare the net namespace, this namespace allows the container to have its very own network stack, it s own virtual nic that its isolated from the host.
+
+**Default Bridge Network**: Docker containers use the bridge network driver by default, which connects containers to a virtual bridge network on your machine, allowing them to communicate with each other and the outside world.
+
+**Custom Bridge Networks**: You can create custom bridge networks, and containers can join these networks using the --net option. Custom bridge networks allow for better DNS support
+
+**Network Inspection:** The docker network inspect command provides detailed information about network configurations, such as IP addresses, subnets, and gateways, which helps in managing and troubleshooting network setups.
+
+
+`docker network ls` this command will list all the docker networks in the host
+
+docker network ls
+NETWORK ID     NAME        DRIVER    SCOPE
+684837b683e8   bridge      bridge    local
+b11c6cf770dc   host        host      local
+87ccf7de8ccf   network-b   bridge    local
+3acfc55aa5c4   none        null      local
+
+
+to inspect a network we can use `docker network inspect bridge`
+
+### lab example
+
+`docker network create -it --name contA --entrypoint sh curlimages/curl`
+`docker network create -it --name contB --entrypoint sh curlimages/curl`
+`docker container start contA` and `docker container start contB`
+
+these pair of commands combined together do exactly the same as docker run
+
+`docker ps` to list the running containers
+
+to attach to the shell of the containers
+
+`docker attach contA`
+
+Once in the shell, check the IP address of the container should be the same subnet as the docker network inspect bridge shows.
+also you can ping the other container cont as both are in the same default bridge network.
+
+
+
+
+thiswill create two container in the bridge default network
+
 
 
 
