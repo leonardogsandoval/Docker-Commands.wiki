@@ -242,7 +242,7 @@ to create a custom bridge we can use `docker network create networkA`
 
 to create a container using the new custom bridge
 
-`docker network create -it --name contA --entrypoint sh --net networkA curlimages/curl` and `docker container start contA`
+`docker container create -it --name contA --entrypoint sh --net networkA curlimages/curl` and `docker container start contA`
 
 
 if we want to add this container to a another bridge, like adding a new nic card
@@ -255,6 +255,36 @@ to stop and remove the containers
 `docker container rm contA contB`
 
 ## docker stop <Container ID>**  >> Stop the container
+
+## Exposing ports in the container with docker
+
+
+### lab example
+create both containers
+
+
+`docker container create -it --name contA --entrypoint sh  curlimages/curl` and `docker container start contA`
+`docker container create -it --name contB --entrypoint sh --user root curlimages/curl` and `docker container start contB`
+
+attach to them with docker container attach
+
+
+then in one container start a TCP server in the port 80 with the netcat command
+
+`nc -l -p 80`
+
+and in the other container telnet should test the first container port 80, that why we create the container with user roor, to be able to install the telnet program
+
+`apk add busybox-extras` to install telnet
+
+then `telnet 172.17.0.2:80`
+
+as both containers are in the same bridge this will work, but if we change one of the container to a different bridge this wont work, we could add bot containers to the same network bridge, bu if we only want to have that port available to other containers in different bridges, we could map the port 80 to a port in the host by publishint it
+
+
+
+
+
 
 **Docker inspect <Container ID>**  >>> You can check details of the running container, E.g the IP Address of the container
 
