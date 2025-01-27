@@ -321,4 +321,11 @@ telnet localhost 8080
 Performance and Port Access: Host mode networking is typically faster and allows containers to access the host's ports directly, which is beneficial for applications needing multiple ports or those sensitive to network access translation (NAT).
 
 when running the container we can use the --net=host, if the -i is not given, the container will exits immediately, 
-docker run --rm --net-host--entrypoint nc -i -l -p 8080 curlimages/curl
+docker run --rm --net=host -i --entrypoint nc  curlimages/curl -l -p 8080
+
+is the same if we run it with a terminal with -t
+docker run --rm --net=host -i -t --entrypoint sh curlimages/curl
+
+and then inside the container we run the netcat command
+nc -l -p 8080
+
