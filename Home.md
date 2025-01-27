@@ -329,3 +329,57 @@ docker run --rm --net=host -i -t --entrypoint sh curlimages/curl
 and then inside the container we run the netcat command
 nc -l -p 8080
 
+## Docker storage
+
+Volumes allows to safely handles data coming into or out of your containers , without worrying about container unavailability.
+Docker will map a mount point into the container when a volume is created, the volume driver is responsible for how the volume is created and presented  to you
+The default driver is the local volume driver, which creates a directory within Docker's system directory and mounts it into the container.
+The local driver can also mount NFS and CIFS/Samba file shares and block devices into containers.
+
+### Creating Volumes: Use the docker volume create command to create volumes. You can specify the volume driver with the -d option and additional configuration options with the -o flag.
+Mounting Volumes: There are two ways to mount a volume to a container: the long way using --mount with key-value pairs docker run --mount "type=bind|tnpfs|volume, source=[volume name], destination=[where to mount the volume, a directory], readonly,volume-opt=[volume options]", and the short way using -v with arguments separated by colons docker run --volume "source:destination:ro".
+Volume Options: The --mount option allows detailed specifications like type, source, destination, read-only, and volume-opt. The -v option is simpler and usually preferred for ease of use.
+
+### LAB
+
+docker volume create my_volume
+docker inspect volume my_volume
+
+vagrant@docker1:~$ docker volume inspect my_volume
+[
+    {
+        "CreatedAt": "2025-01-27T14:15:44Z",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/my_volume/_data",
+        "Name": "my_volume",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+
+docker run -i -t --rm --mount 'type=volume,source=my_volume,destination=/myvolume' alpine
+
+inside the container
+echo 'Hello world ' > /myvolume/myfile.log
+
+outside the container, the file can be seen in the mount point
+sudo cat /var/lib/docker/volumes/my_volume/_data/myfile.log
+Hello world
+
+if we stop the container, the file is still there in the host folder
+
+##BIND MOUNTS
+Bind Mounts allow you to map directories on your computer to directories within your containers, making it easier to manage data without creating volumes.
+
+Usage scenarios include hot reloading changes to a running application and backing up/restoring Docker volumes.
+
+Usage scenarios include hot reloading changes to a running application and backing up/restoring Docker volumes.
+
+
+LAB
+
+docker run -i -t --rm --mount 'type=bind,source=my_dir,destination=/mycontdir' alpine
+
+docker run -v "source:destination"
+here, source will need a full path and in Destination if the folder doesnt exists docker will create it
