@@ -317,4 +317,5 @@ or
 telnet localhost 8080
 
 
-
+## Host Mode Networking: This allows containers to share the same networking stack as the host, avoiding the overhead of virtual network adapters and IP tables used by bridge networking.
+Performance and Port Access: Host mode networking is typically faster and allows containers to access the host's ports directly, which is beneficial for applications needing multiple ports or those sensitive to network access translation (NAT).
