@@ -398,6 +398,14 @@ there are two ways to create a CIR
 1. run a registry with the official docker image registry
 2. you can front the registry with a reverse proxy
 
-CIR with a single Registry server
+**CIR with a single Registry server**
+sudo docker run --rm --name regitry -p 5000:5000 -d registry:2
+
+vagrant@cirvm1:~$ docker ps
+CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS         PORTS                    NAMES
+59afa4f3a220   registry:2   "/entrypoint.sh /etc…"   3 seconds ago   Up 2 seconds   0.0.0.0:5000->5000/tcp   registry
+
+Then 
+
 
 
