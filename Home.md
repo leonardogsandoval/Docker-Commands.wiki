@@ -383,3 +383,12 @@ docker run -i -t --rm --mount 'type=bind,source=my_dir,destination=/mycontdir' a
 
 docker run -v "source:destination"
 here, source will need a full path and in Destination if the folder doesnt exists docker will create it
+
+
+
+
+
+
+
+# DOCKER REGISTRY
+
