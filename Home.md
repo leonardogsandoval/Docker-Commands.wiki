@@ -392,3 +392,12 @@ here, source will need a full path and in Destination if the folder doesnt exist
 
 # DOCKER REGISTRY
 
+used to share images in private environment, this is a web server that serves Images and we can pull images from it.
+
+there are two ways to create a CIR
+1. run a registry with the official docker image registry
+2. you can front the registry with a reverse proxy
+
+CIR with a single Registry server
+
+
