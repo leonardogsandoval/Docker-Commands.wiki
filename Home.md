@@ -479,4 +479,8 @@ a self signed certificate, and CA certificate is used to authenticate the regist
 
 
 
+Docker installation
 
+after following the installation from the docker documentation
+
+sudo groupadd docker && sudo usermod -aG docker $USER
