@@ -466,3 +466,17 @@ inside the container
 `/sha256/`
 
 
+
+# AUTHENTICATED REGISTRY
+to create an authenticated registry we need a reverse proxy (a proxy that instead of sitting between client and internet, it sits between server and internet) to protect the server and receive the requirements from the clients and send them to the right server.
+
+for the registry we use NGINX as reverse proxy, and it will be connected to the registry through a bridge network. 
+
+a self signed certificate, and CA certificate is used to authenticate the registry.
+
+
+
+
+
+
+
