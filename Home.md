@@ -398,14 +398,71 @@ there are two ways to create a CIR
 1. run a registry with the official docker image registry
 2. you can front the registry with a reverse proxy
 
-**CIR with a single Registry server**
+**CIR with a insecure Registry server**
 sudo docker run --rm --name regitry -p 5000:5000 -d registry:2
 
 vagrant@cirvm1:~$ docker ps
 CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS         PORTS                    NAMES
 59afa4f3a220   registry:2   "/entrypoint.sh /etc…"   3 seconds ago   Up 2 seconds   0.0.0.0:5000->5000/tcp   registry
 
-Then 
+this is a HTTP server, so the docker client should support this cir server a an insecure server
 
+create or check a daemon.json in /etc/docker/
+
+`{ "insecure-registries":["host:port"] } `
+
+in my example I did 
+
+`{`
+  `"insecure-registries": ["cirvm1.leonardo.com:5000"]`
+`}`
+
+and then reloaded the docker
+
+`systemctl restart docker`
+
+
+then i could push images to the local registry
+
+docker image build -t mydateapp .
+docker tag mydateapp:latest cirvm1.leonardo.com:5000/mydateapp:latest
+docker push cirvm1.leonardo.com:5000/mydateapp:latest
+
+after this I deleted the local copies of the image
+
+`vagrant@docker1:/etc/docker$ docker images`
+`REPOSITORY                           TAG       IMAGE ID       CREATED        SIZE`
+`cirvm1.leonardo.com:5000/mydateapp   latest    abb0eccaa27e   20 hours ago   132MB`
+`mydateapp                            latest    abb0eccaa27e   20 hours ago   132MB`
+`stress                               latest    59021176b4c0   2 weeks ago    124MB`
+`test_app                             latest    d5c0b4bdf0bd   3 weeks ago    967MB`
+`<none>                               <none>    f038635d7bde   3 weeks ago    967MB`
+`alpine                               latest    b0c9d60fc5e3   3 weeks ago    7.83MB`
+`image                                latest    fe4bdb6718ef   3 weeks ago    132MB`
+`myimage                              latest    2669bc427948   3 weeks ago    132MB`
+`<none>                               <none>    1946e9dc10a0   3 weeks ago    132MB`
+`<none>                               <none>    322fa4a32976   3 weeks ago    132MB`
+`<none>                               <none>    49cd6c6e6c34   3 weeks ago    78.1MB`
+`curlimages/curl                      latest    7551dbeefe0d   7 weeks ago    21.8MB`
+`ubuntu                               22.04     97271d29cb79   4 months ago   77.9MB`
+`vagrant@docker1:/etc/docker$ docker rmi abb0`
+
+and then I tried to run the image so it starts pulling the image from the repository.
+
+ `docker run --rm cirvm1.leonardo.com:5000/mydateapp`
+
+and it pulled the image and run.
+
+
+## DOcker registry check
+in the docker registry we can check if the images is there by
+`docker ps`
+
+`sudo docker exec -it add7 bin/sh`
+
+inside the container
+
+`ls /var/lib/registry/docker/registry/v2/repositories/mydateapp/_manifests/tags/latest/index`
+`/sha256/`
 
 
