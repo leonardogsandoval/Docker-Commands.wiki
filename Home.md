@@ -530,6 +530,139 @@ and convert into a .cert file
 
 openssl x509 -inform PEM -in <hostname.domain-name.com>.crt -out <hostname.domain-name.com>.cert
 
+**Copy the certificates to docker folders*
+`mkdir -p ~/{registry/{auth,nginx/{conf.d,ssl}}}`
+`sudo mkdir -p /etc/docker/certs.d/cirvm1.leonardo.com/ `
+`sudo mkdir -p /usr/share/ca-certificates/extra/`
+
+`cp cirvm1.leonardo.com.key ~/registry/nginx/ssl/ `
+`cp cirvm1.leonardo.com.crt ~/registry/nginx/ssl/`
+`sudo cp cirvm1.leonardo.com.cert /etc/docker/certs.d/cirvm1.leonardo.com/ `
+`sudo cp cirvm1.leonardo.com.key /etc/docker/certs.d/cirvm1.leonardo.com/ `
+`sudo cp ca.crt /etc/docker/certs.d/cirvm1.leonardo.com/`
+`sudo cp ca.crt /usr/share/ca-certificates/extra/`
+
+Restart the docker
+
+`sudo systemctl restart docker`
+
+**Install Docker Compose*
+
+Get the latest version to install
+
+`curl --silent https://api.github.com/repos/docker/compose/releases/latest | grep -oP '"tag_name": "\K.*\d'`
+
+Replace the version and install
+
+`sudo curl -L "https://github.com/docker/compose/releases/download/v2.32.4/docker-compose-linux-x86_64" -o /usr/bin/docker-compose`
+`sudo chmod +x /usr/bin/docker-compose `
+`sudo chown $USER:$USER /usr/bin/docker-compose`
+docker-compose --version
+
+
+**Create the Docker Compose Yaml file*
+# Create the docker-compose.yaml file
+`cat <<EOF | sudo tee ~/registry/docker-compose.yaml > /dev/null`
+`---`
+`version: '3'`
+`services:`
+`#Registry`
+  `registry:`
+    `image: registry:2`
+    `container_name: registryback`
+    `restart: always`
+    `environment:`
+      `REGISTRY_AUTH: htpasswd`
+      `REGISTRY_AUTH_HTPASSWD_REALM: Registry-Realm`
+      `REGISTRY_AUTH_HTPASSWD_PATH: /auth/registry.passwd`
+      `REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY: /data`
+      `REGISTRY_STORAGE_DELETE_ENABLED: "true"`
+    `volumes:`
+      `- registrydata:/data`
+      `- ./auth:/auth`
+    `networks:`
+      `- registrynetwork`
+`#Nginx Service`
+  `nginx:`
+    `image: nginx:alpine`
+    `container_name: nginxfront`
+    `restart: unless-stopped`
+    `tty: true`
+    `ports:`
+      `- 443:443`
+    `volumes:`
+      `- ./nginx/conf.d/:/etc/nginx/conf.d/`
+      `- ./nginx/ssl/:/etc/nginx/ssl/`
+    `networks:`
+      `- registrynetwork`
+`#Docker Networks`
+`networks:`
+  `registrynetwork:`
+    `driver: bridge`
+`#Volumes`
+`volumes:`
+  `registrydata:`
+    `driver: local`
+`EOF`
+
+Change the ownership of the file
+cd ~/registry
+sudo chown "$USER":"$USER" docker-compose.yaml
+
+
+**Create the https password*
+
+sudo apt install apache2-utils
+cd ~/registry/auth && htpasswd -Bc registry.passwd admin
+it will ask for a password, in this case I used ciradmin
+
+cat registry.passwd
+
+
+** Create the registry.conf file*
+`cat <<EOF | sudo tee ~/registry/nginx/conf.d/registry.conf > /dev/null
+server {
+    listen 443 ssl;
+	http2 on;
+    server_name $fqdn;
+
+    # SSL
+    ssl_certificate /etc/nginx/ssl/$fqdn.crt;
+    ssl_certificate_key /etc/nginx/ssl/$fqdn.key;
+
+    # Recommendations from https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html
+    #ssl_protocols TLSv1.1 TLSv1.2;
+    #ssl_ciphers 'EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH';
+    #ssl_prefer_server_ciphers on;
+    #ssl_session_cache shared:SSL:10m;
+
+    # disable any limits to avoid HTTP 413 for large image uploads
+    client_max_body_size 2000M;
+
+    # required to avoid HTTP 411: see Issue #1486 (https://github.com/moby/moby/issues/1486)
+    #chunked_transfer_encoding on;
+
+    location /v2/ {
+      # Do not allow connections from docker 1.5 and earlier
+      # docker pre-1.6.0 did not properly set the user agent on ping, catch "Go *" user agents
+      if (\$http_user_agent ~ "^(docker\/1\.(3|4|5(?!\.[0-9]-dev))|Go ).*$" ) {
+        return 404;
+      }
+
+      # To add basic authentication to v2 use auth_basic setting.
+      #auth_basic "Registry realm";
+      #auth_basic_user_file /etc/nginx/conf.d/nginx.htpasswd;
+
+      proxy_pass                          http://registry:5000;
+      proxy_set_header  Host              \$http_host;   # required for docker client's sake
+      proxy_set_header  X-Real-IP         \$remote_addr; # pass on real client's IP
+      proxy_set_header  X-Forwarded-For   \$proxy_add_x_forwarded_for;
+      proxy_set_header  X-Forwarded-Proto \$scheme;
+      proxy_read_timeout                  900;
+    }
+  }
+EOF`
+
 
 
 Docker installation
