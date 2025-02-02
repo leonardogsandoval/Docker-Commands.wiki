@@ -475,6 +475,15 @@ for the registry we use NGINX as reverse proxy, and it will be connected to the 
 a self signed certificate, and CA certificate is used to authenticate the registry.
 
 
+## Certificates
+
+
+mkdir -p ~/fileprep/certs
+
+**Generate the ca key with openssl**
+
+cd ~/fileprep/certs
+openssl genrsa -out ca.key 4096
 
 
 
