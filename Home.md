@@ -692,6 +692,26 @@ docker login cirvm1.leonardo.com
 **From a web browser*
 https://192.168.56.12/v2/_catalog
 
+
+**Create a new image, pushit and test it*
+`docker image build -t mynew .`
+`docker tag mynew:latest cirvm1.leonardo.com/mynew:latest`
+
+`docker push cirvm1.leonardo.com/mynew`
+
+check in the browser
+https://192.168.56.12/v2/_catalog
+
+
+and check with docker
+delete the local copies
+`docker rmi mynew --force`
+`docker rmi cirvm1.leonardo.com/mynew --force`
+
+and run a new container from the repository image
+`docker run --rm cirvm1.leonardo.com/mynew`
+
+
 Docker installation
 
 after following the installation from the docker documentation
