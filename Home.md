@@ -620,15 +620,18 @@ cat registry.passwd
 
 
 ** Create the registry.conf file*
+make sure to replace the fqdn on it
+
+
 `cat <<EOF | sudo tee ~/registry/nginx/conf.d/registry.conf > /dev/null
 server {
     listen 443 ssl;
 	http2 on;
-    server_name $fqdn;
+    server_name cirvm1.leonardo.com;
 
     # SSL
-    ssl_certificate /etc/nginx/ssl/$fqdn.crt;
-    ssl_certificate_key /etc/nginx/ssl/$fqdn.key;
+    ssl_certificate /etc/nginx/ssl/cirvm1.leonardo.com.crt;
+    ssl_certificate_key /etc/nginx/ssl/cirvm1.leonardo.com.key;
 
     # Recommendations from https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html
     #ssl_protocols TLSv1.1 TLSv1.2;
@@ -663,7 +666,31 @@ server {
   }
 EOF`
 
+**start docker compose*
+cd ~/registry
+sudo docker-compose up -d
 
+**Test the docker login*
+sudo docker login cirvm1.leonardo.com
+
+
+**add the CA in the client machines*
+
+transfer the ca.crt to the client machine
+cd /usr/share/ca-certificates/extra/
+sudo scp ca.crt vagrant@192.168.56.11:/home/vagrant
+sudo cp /home/vagrant/ca.crt /usr/local/share/ca-certificates/
+
+sudo update-ca-certificates
+
+and restart docker
+sudo systemctl restart docker
+
+and test the login
+docker login cirvm1.leonardo.com
+
+**From a web browser*
+https://192.168.56.12/v2/_catalog
 
 Docker installation
 
