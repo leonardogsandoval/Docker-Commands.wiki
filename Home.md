@@ -485,6 +485,50 @@ mkdir -p ~/fileprep/certs
 cd ~/fileprep/certs
 openssl genrsa -out ca.key 4096
 
+** Generate the ca.crt*, the public key with open SSL, replace the fqdn of you server.
+set the hostname with
+
+`[vagrant@cirtest ~]$ cat /etc/hosts`
+`127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4`
+`::1         localhost localhost.localdomain localhost6 localhost6.localdomain6`
+
+`127.0.0.1 cirvm1.leonardo.com cirvm1`
+`192.168.56.110 cirvm1.leonardo.com`
+
+check with dnsdomainname
+
+openssl req -x509 -new -nodes -sha512 -days 3650 -subj "/CN=<hostname.domain-name.com>" -key ca.key -out ca.crt
+x509 -in ca.crt -text -noout
+
+
+**Generate the server certificate and sign it with the CA key*
+first the private key
+openssl genrsa -out <hostname.domain-name.com>.key 4096
+
+and then the csr
+openssl req -sha512 -new -subj "/CN=<hostname.domain-name.com>" -key <hostname.domain-name.com>.key -out <hostname.domain-name.com>.csr
+
+to generate the crt, the public key we are going to use an extension file
+replace the hostname and the fqdn in it and sabve it to a file
+
+`cat > v3.ext <<-EOF`
+`authorityKeyIdentifier=keyid,issuer `
+`basicConstraints=CA:FALSE `
+`keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment `
+`extendedKeyUsage = serverAuth `
+`subjectAltName = @alt_names `
+`[alt_names] `
+`DNS.1=<hostname.domain-name.com> `
+`DNS.2=<hostname> `
+`EOF`
+
+replace the filename in the following command to generate the public key of the server
+
+openssl x509 -req -sha512 -days 3650 -extfile v3.ext -CA ca.crt -CAkey ca.key -CAcreateserial -in <hostname.domain-name.com>.csr -out <hostname.domain-name.com>.crt
+
+and convert into a .cert file
+
+openssl x509 -inform PEM -in <hostname.domain-name.com>.crt -out <hostname.domain-name.com>.cert
 
 
 
