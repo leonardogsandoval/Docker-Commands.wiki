@@ -717,3 +717,34 @@ Docker installation
 after following the installation from the docker documentation
 
 sudo groupadd docker && sudo usermod -aG docker $USER
+
+
+
+## DOCKER COMMANDS
+`docker ps` will list all the running container,including the image the command they are running the container ID and the container name
+
+`docker stop name` will stop the container
+
+`docker ps -a` will list given the stopped containers
+
+`docker rm name` will remove the container completely and wont be listed in docker ps -a
+
+`docker images` will list the images that areavailable locally  to start a container
+
+`docker rmi image` will delete the image locally
+
+`docker run imagename` will create a container using the imagename, if the image is not available locally it will pull it from the repository
+
+`docker pull imagename` this will download the image only, and no container will be created
+
+`docker exec containername cat /etc/hosts`  this swill print the output of the file located inside he container
+
+`docker run -d imagename` will run the container in detach mode, that means the container will run in the background and the prompt will alow you to continue working in the terminal
+
+`docker attach a0430d` will attach the container to the terminal again
+
+`docker run -it centos bash` will allow to login inside the container thanks to the -it flag, and it will run the bash command so the bash process start and allows to type commands in the container
+
+`docker run -d centos sleep 20` will run the sleep 20 command and close the container after that
+
+
