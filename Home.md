@@ -747,4 +747,17 @@ sudo groupadd docker && sudo usermod -aG docker $USER
 
 `docker run -d centos sleep 20` will run the sleep 20 command and close the container after that
 
+`docker run redis` will run the latest tag of the image redis
+
+`docker run redis:4.0` will run the 4.0 tag of redis
+
+`docker run -i images` will a activate the interactive mode in the container, so the user can pass keyboard inputs
+
+`docker run -it image` will attach the container terminal to the docker host terminal, it will then show any prompt configured in the image
+
+`docker run webapp` this will start the container and a internal IP address will be assigned to the container, but it will only be accessible in the docker host, with application port, for example 172.17.0.2:5000 this IP is only reached in the same host, I I want to use the HostIP so the application can be used from outside I need to map a port in the host to the container port.
+
+`docker run -p 80:5050 webapp` this will map the host port 80 with the container port 5050, and will allows us to use the application externally with the Host IP address and port 80
+
+
 
