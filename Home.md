@@ -847,3 +847,6 @@ sudo groupadd docker && sudo usermod -aG docker $USER
 
 
 
+`docker system df -v` will show how much disk space is using the docker
+
+`docker history container` will show all the steps that docker ran to create a container
