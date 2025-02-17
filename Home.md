@@ -6,6 +6,8 @@ Docker uses images and containers to allow apps to run anywhere, consistently
 **Differences from Virtual Machines:** Unlike virtual machines, Docker containers do not emulate hardware and are designed to run a single application at a time, using control groups and namespaces to manage resources and access.
 
 ## CONTAINERS RUNTIME
+ Docker uses namespaces to isolates workspaces for the containers resources like PID, Unix TimeSharing, Network, Mount, Interprocess communication are assigned to the container in Isolated structure, but at the end are related to a Host resource that is only used by the container.
+Docker uses Cgroups to establish limits on how much CPU or memory a container can use
 
 creating a container includes mounting a directory for the container's file system, creating a user namespace, using the chroot command, and assigning the container to a control group.
 Differences between container runtimes and container engines: Wwhile runtimes handle the creation and management of containers, engines provide the overall experience, including pulling images from registries and interacting with containers through an API.
