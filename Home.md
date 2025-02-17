@@ -25,7 +25,8 @@ The containers runtime does all this automatically,  creating a container, inclu
 Container engines work with container runtimes to manage containers, providing tools and automation, The two popular container engines are Docker Engine and Podman.
 Docker CE includes the Docker command-line client, Dockerfile syntax for creating images, and an HTTP REST-based API for communication.Docker Engine uses containerd as its default runtime, but this can be changed.
 
-
+The Docker Daemon and the Docker Rest API can be in a host and you can connect to it from another Host using the remote option
+`docker -H=remote-docker-engine-ip:2375 run nginx`
 
 ## WHERE ARE THE FILES FOR DOCKER
 
