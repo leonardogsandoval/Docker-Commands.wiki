@@ -99,12 +99,18 @@ then run the application as EntryPoint, which is a Command that will run when th
 ENTRYPOINT and CMD commands are used to run the application when a container is created from the image. 
 
 ENTRYPOINT can be used in two ways, Shell Form and Exec Form, just as equal as in the RUN command.
-SHELL FORM sends everything after ENTRYPOINT to /bin/sh , /bin/sh $command is PID 1n and the app will a achild of this parent PID and all the signals, ctrlc will be sent to the shell, as well as the arguments passed to container will be passed to the shell
-EXEC FORM first word after entrypoint is the program to be executed and all the follwing words are provided as arguments, the app will be the PID 1
+
+-SHELL FORM sends everything after ENTRYPOINT to /bin/sh , /bin/sh $command is PID 1n and the app will be  a child of this parent PID, and all the signals like  ctrl+c will be sent to the shell, as well as the arguments passed to container will be passed to the shell
+
+-EXEC FORM first word after entrypoint is the program to be executed and all the following words are provided as arguments, the app will be the PID 1
+
+shell form—For example, ENTRYPOINT node app.js
+
+exec form—For example, ENTRYPOINT ["node","app.js"]
 
 
 CMD behavior depends on whether an ENTRYPOINT is provided or not, and whether CMD is written in shell or exec form
-1. If ENTRYPOINT is not provided, CMD is used to specidy the app to run and its arguments, could be in SHELL mode or EXEC Moded , as metnioned above for ENTRYPOINT. but when the argumets are given when running creating the container, in the docker run commannd, these arguments will be sent to the default EntryPoint of th base image as no one was specified in our Dockerfile
+1. If ENTRYPOINT is not provided, CMD is used to specify the app to run and its arguments, could be in SHELL mode or EXEC Mode , as mentioned above for ENTRYPOINT. but when the argumets are given when running creating the container, in the docker run commannd, these arguments will be sent to the default EntryPoint of the base image as no one was specified in our Dockerfile
 
 
 2. ENTRYPOINT provided and CMD Provided with default arguments for the app in the Entrypoint 
@@ -113,7 +119,7 @@ ENTRYPOINT [ "/app/app.sh" ]
 CMD [ "--argument" ]
 
 the arguments provided in the CMD can be overrided when creating the container from the image with docker run
-if there an argument that shouldnt be overrided, specify it in the ENTRYPOINT line
+if there is an argument that shouldn't be overrided, specify it in the ENTRYPOINT line
 P.E 
 ENTRYPOINT [ "/app/app.sh", "--argument" ]
 
@@ -173,6 +179,19 @@ we can add capabilities
 
 When the docker build command is executed, every line of the DockerFile is a layer inside the container, and each layer adds software to the container increasing the disk space it will use, The amount of space the image is using can be checked with the command:
 > Docker history <imagename>
+
+## ENVIRONMENT VARIABLES
+It is a best practice to move certain tipe of information out of the application code and into  an environment variable.
+we can use it with 
+`docker run --name webapp-e APP_COLOR=blue webapp`
+this will pass this as a environment variable to the container
+with
+`docker inspect webapp`
+we can check the environment variables of a container or also with
+
+`docker exec -it webapp env`
+
+
 
 ## RESOURCE LIMITS
 
@@ -386,7 +405,71 @@ here, source will need a full path and in Destination if the folder doesnt exist
 
 
 
+## DOCKER COMPOSE
 
+when running multiple containers together in the same host to make an application work, like a front end, a database, and a backed worker we need to link them together so they can communicate with each other we can do this with the link option
+
+`docker run -d --name=redis redis`
+`docker run -d --name=vote -p 5000:80 --link redis:redis voting-app`
+
+this link option creates an entry in the /etc/host of the container with the name and IP address
+
+to automate this and make it simpler, when we have multiple container we can do it with docker compose 
+
+
+example of a docker compose.yaml
+
+> redis
+> > image:redis
+> vote
+> > image: voting-app
+> > ports:
+> > - 5000:80
+> > links:
+> > - redis
+
+if the image is not a public image and need to be built we can replace the image tag with build tag
+
+> redis
+> > image:redis
+> vote
+> > build: ./voting-app
+> > ports:
+> > - 5000:80
+> > links:
+> > - redis
+
+IN the docker compose version 2 all the containers are attached to a dedicated new bridge, not the default as in version 1, so the links option is not needed, and the depends on is added to specify which container has to be started first.
+
+version:2
+services:
+> > redis
+> > > image:redis
+> > > networks:
+> > > > - back-end
+> > vote
+> > > image: voting-app
+> > > ports:
+> > > - 5000:80
+> > > networks:
+> > > > - front-end
+> > > > - back-end
+> > > depends_on:
+> > > - redis
+networks:
+> > front-end:
+> > back-end:
+
+In the docker compose version 3
+
+version:3
+services:
+> > redis
+> > > image:redis
+> > vote
+> > > image: voting-app
+> > > ports:
+> > > - 5000:80
 
 
 
